@@ -601,9 +601,12 @@ var PenumbraGuardiao = (() => {
     soltos.add(el);
     tSoltos ||= setTimeout(() => { tSoltos = 0; const l = soltos; soltos = new Set(); for (const e of l) if (e.isConnected) incluir(e, false); }, 250);
   }
+  // Outras extensões e o próprio site podem inserir estilos sem parar:
+  // a revisão completa espera pelo menos 1,2 s entre uma e outra e nunca fica adiada para sempre.
+  let ultimaTudo = -Infinity;
   function revisarTudo() {
-    clearTimeout(tTudo);
-    tTudo = setTimeout(() => { versao++; incluir(document.body || document.documentElement); }, 180);
+    if (tTudo) return;
+    tTudo = setTimeout(() => { tTudo = 0; ultimaTudo = performance.now(); versao++; incluir(document.body || document.documentElement); }, Math.max(180, 1200 - (performance.now() - ultimaTudo)));
   }
   function observar(raiz) {
     if (observadores.has(raiz)) return;

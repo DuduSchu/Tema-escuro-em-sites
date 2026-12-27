@@ -34,3 +34,22 @@ ${src.slice(a,b+1).join('\n')}
 })();
 `);
 console.log(res.length, 'blocos');
+
+// Six small edits to the engine, applied only to the built copy. The style position ("next" or "away",
+// both already in Dark Reader) is chosen at run time instead of by a fixed list of hosts.
+let motor = fs.readFileSync(lib, 'utf8').replaceAll('\r\n', '\n');
+for (const [de, para] of [
+  ['    function getStyleInjectionMode() {\n        return mode;', '    function getStyleInjectionMode() {\n        return window.PenumbraEstilosLonge ? "away" : mode;'],
+  // In "away" mode the engine looked for its own styles only in <head>, where they are not.
+  ['function createOrUpdateStyle(className, root = document.head || document) {', 'function createOrUpdateStyle(className, root = window.PenumbraEstilosLonge ? document : document.head || document) {'],
+  ['document.head?.querySelector(".darkreader--invert")', 'document.querySelector(".darkreader--invert")'],
+  // While CSS loads, the engine paints every element with a solid color, which would cover a video. Pages with video are left out.
+  ['${strict ? "body :not(iframe)" : "body > :not(iframe)"} {', '${strict ? "body:not(:has(video)) :not(iframe)" : "body:not(:has(video)) > :not(iframe)"} {'],
+  // Moving the container empties sheets written by script, so it stays put; if the page drops it, main.js starts over.
+  ['                if (container?.nextElementSibling != null) {', '                if (container && !container.isConnected) {\n                    document.dispatchEvent(new CustomEvent("__penumbra__refazer"));\n                    return;'],
+  ['        if (!staticStyleInjector) {\n            staticStyleInjector = createStaticStyleInjector();\n        }', '        staticStyleInjector = createStaticStyleInjector();']
+]) {
+  if (motor.split(de).length !== 2) throw new Error('Engine changed, edit not applied: ' + de);
+  motor = motor.replace(de, () => para);
+}
+fs.writeFileSync(out + '/vendor/darkreader.js', motor);
