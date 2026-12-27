@@ -2,12 +2,12 @@
 
 Extensão gratuita para **Firefox 142 ou mais novo** (computador). Ela escurece sites claros e confere se textos, ícones, campos de pesquisa, pop-ups e avisos de cookies continuam visíveis.
 
-**[⬇ Baixar a Penumbra 1.1.0](https://github.com/DuduSchu/Tema-escuro-em-sites/raw/main/penumbra/downloads/penumbra-1.1.0.zip)** · [Guia de uso](penumbra/docs/guia-de-instalacao.md) · [Novidades de cada versão](NOVIDADES.md)
+**[⬇ Baixar a Penumbra 1.1.1](https://github.com/DuduSchu/Tema-escuro-em-sites/raw/main/penumbra/downloads/penumbra-1.1.1.zip)** · [Guia de uso](penumbra/docs/guia-de-instalacao.md) · [Novidades de cada versão](NOVIDADES.md)
 
 ![A mesma página de exemplo: original, clara, e com a Penumbra, escura](penumbra/docs/imagens/antes-e-depois.png)
 
 ## Instalar
-Baixe o [`penumbra-1.1.0.zip`](https://github.com/DuduSchu/Tema-escuro-em-sites/raw/main/penumbra/downloads/penumbra-1.1.0.zip). **Não descompacte.** Desative outras extensões de tema escuro antes, para não misturar cores.
+Baixe o [`penumbra-1.1.1.zip`](https://github.com/DuduSchu/Tema-escuro-em-sites/raw/main/penumbra/downloads/penumbra-1.1.1.zip). **Não descompacte.** Desative outras extensões de tema escuro antes, para não misturar cores.
 
 O arquivo ainda não tem a assinatura da Mozilla, então o caminho depende do seu Firefox:
 
@@ -18,14 +18,14 @@ O arquivo ainda não tem a assinatura da Mozilla, então o caminho depende do se
 
 ### Firefox comum
 1. Na barra de endereço, abra `about:debugging#/runtime/this-firefox`.
-2. Clique em **Carregar extensão temporária…** e escolha o `penumbra-1.1.0.zip`.
+2. Clique em **Carregar extensão temporária…** e escolha o `penumbra-1.1.1.zip`.
 3. Recarregue as abas já abertas (F5).
 
 ### Firefox Developer Edition ou ESR
 1. Abra `about:config` e aceite o aviso.
 2. Procure `xpinstall.signatures.required` e mude para `false`.
 3. Abra `about:addons`, clique na engrenagem e em **Instalar de um arquivo…**.
-4. Escolha o `penumbra-1.1.0.zip` e confirme.
+4. Escolha o `penumbra-1.1.1.zip` e confirme.
 
 > **Atenção:** o passo 2 desliga uma proteção do Firefox para todas as extensões. Depois dele, só instale extensões de fontes em que você confia. Para religar a proteção, volte o valor para `true`; a Penumbra será desativada.
 
@@ -52,7 +52,7 @@ Instale o [Node.js](https://nodejs.org/) 22 e rode, na pasta deste repositório:
 ```
 node penumbra/build.mjs
 ```
-O comando cria a pasta `penumbra/dist/`, com os mesmos arquivos do `penumbra-1.1.0.zip`.
+O comando cria a pasta `penumbra/dist/`, com os mesmos arquivos do `penumbra-1.1.1.zip`.
 
 | Caminho | Conteúdo |
 |---|---|

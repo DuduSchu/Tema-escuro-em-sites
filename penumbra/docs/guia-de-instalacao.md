@@ -45,4 +45,3 @@ Vale para Google e Gmail, Microsoft, YouTube, Reddit, Yahoo, Amazon, Mercado Liv
 - O Firefox não deixa extensões mudarem páginas internas (`about:`), a loja de extensões e o leitor de PDF.
 - Amarelos fortes podem ficar cor de mostarda, como no Dark Reader.
 - Alguns avisos de cookies podem continuar claros, mas legíveis (visto no site da Caixa).
-- Em sites que só funcionam em `http://`, sem cadeado, ícones escuros em imagem podem continuar apagados e fotos brancas não são suavizadas.

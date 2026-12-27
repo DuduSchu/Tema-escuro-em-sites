@@ -60,6 +60,8 @@ const enderecoWeb = (texto) => {
 
 async function baixar(endereco, quem, tipo) {
   const url = enderecoWeb(endereco);
+  // Página com cadeado: nunca baixa pela conexão aberta. Só páginas http:// usam http://.
+  if (url.protocol === 'http:' && !/^(http|file):/.test(quem.url || '')) url.protocol = 'https:';
   let paginaLocal = false;
   try { paginaLocal = quem.url.startsWith('file:') || ehLocal(new URL(quem.url)); } catch { /* sem endereço: trata como público */ }
   if (ehLocal(url) && !paginaLocal) throw new Error('Endereço da rede local bloqueado');

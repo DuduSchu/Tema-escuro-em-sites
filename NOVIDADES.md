@@ -1,5 +1,10 @@
 # Novidades da Penumbra
 
+## 1.1.1 (27/12/2026)
+**Corrigido:** em sites que só funcionam em `http://`, sem cadeado, ícones escuros em imagem ficavam apagados e fotos brancas não eram suavizadas.
+
+**O que aprendemos:** o Firefox troca `http://` por `https://` em tudo o que uma extensão baixa, e nesses sites o endereço com `https://` não existe. Agora a Penumbra usa `http://` só quando a própria página usa. Em páginas com cadeado, continua baixando apenas por `https://`.
+
 ## 1.1.0 (27/12/2026)
 
 ![Página de exemplo: vídeo tapado na 1.0.1 e visível na 1.1.0](penumbra/docs/imagens/video-corrigido.png)
@@ -23,7 +28,7 @@
 
 ### Limites conhecidos
 - Twitch e Kick foram testados sem login. Se o chat ou o vídeo ficar preto, [conte aqui](https://github.com/DuduSchu/Tema-escuro-em-sites/issues) o nome do canal e envie uma imagem.
-- Em sites que só funcionam em `http://`, sem cadeado, ícones escuros em imagem podem continuar apagados e fotos brancas não são suavizadas.
+- Em sites que só funcionam em `http://`, sem cadeado, ícones escuros em imagem podem continuar apagados e fotos brancas não são suavizadas. Corrigido na 1.1.1.
 
 ## 1.0.1 (27/12/2026)
 Só mudou o número da versão, para o envio à Mozilla.

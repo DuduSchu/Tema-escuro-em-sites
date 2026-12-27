@@ -1,4 +1,4 @@
-# Penumbra 1.1.0 – source code for review
+# Penumbra 1.1.1 – source code for review
 
 Dark theme for light websites, plus a contrast check that keeps dark text, icons, fields and pop-ups visible.
 
@@ -11,7 +11,7 @@ Dark theme for light websites, plus a contrast check that keeps dark text, icons
 ```
 node build.mjs
 ```
-The result is the folder `dist/`, whose files are byte-for-byte identical to the files in the submitted `penumbra-1.1.0.zip`.
+The result is the folder `dist/`, whose files are byte-for-byte identical to the files in the submitted `penumbra-1.1.1.zip`.
 
 ## What is generated
 Three files come out of a tool. `build.mjs` copies `src/` to `dist/` and runs `convert.mjs`, which creates:
@@ -43,5 +43,6 @@ Everything else in `src/` is hand-written and shipped as is.
 
 ## Permissions and data
 - `<all_urls>`: the theme must run on any site, and the background script downloads cross-origin CSS and images so their colors can be read. These requests omit credentials and refuse local-network addresses when the page is public.
+- `content_security_policy`: same as the MV3 default minus `upgrade-insecure-requests`, so CSS and images of http-only sites can be read. The background script itself upgrades http requests to https unless the page is http or a local file.
 - `storage`: user settings and a local cache of computed colors for a fixed list of popular sites (`shared/cache.js`). It holds no page text, URLs or account data and is not written in private windows. `menus`: the "reveal this item" context menu entry.
 - No data is collected, and there is no remote code.
