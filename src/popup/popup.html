@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Penumbra</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <img src="../icons/penumbra.svg" alt="" width="28" height="28">
+  <h1>Penumbra</h1>
+  <label class="chave"><input type="checkbox" id="enabled" role="switch"><span>Ligada</span></label>
+</header>
+
+<section class="site">
+  <p id="host">Esta página</p>
+  <p id="estado" role="status"></p>
+  <div class="grupo" role="radiogroup" aria-label="Neste site">
+    <label><input type="radio" name="modo" value="auto"><span>Automático</span></label>
+    <label><input type="radio" name="modo" value="on"><span>Sempre escurecer</span></label>
+    <label><input type="radio" name="modo" value="off"><span>Não mexer</span></label>
+  </div>
+  <div class="acoes">
+    <button id="escolher" type="button">Revelar um item escondido</button>
+    <button id="limpar" type="button" hidden></button>
+  </div>
+</section>
+
+<section>
+  <div class="amostra" id="amostra" aria-hidden="true"><b>Texto</b><i>link</i><span>campo</span></div>
+  <label class="faixa"><span>Tom do fundo</span><output for="tone"></output>
+    <input type="range" id="tone" min="0" max="100"><small><span>Cinza</span><span>Preto</span></small></label>
+  <label class="faixa"><span>Brilho do texto</span><output for="text"></output>
+    <input type="range" id="text" min="0" max="100"></label>
+  <label class="faixa"><span>Filtro de luz azul</span><output for="warmth"></output>
+    <input type="range" id="warmth" min="0" max="60"></label>
+  <label class="faixa"><span>Suavizar imagens brancas</span><output for="dim"></output>
+    <input type="range" id="dim" min="0" max="40"></label>
+</section>
+
+<section>
+  <label class="linha"><input type="checkbox" id="strong"><span>Contraste reforçado</span></label>
+  <label class="linha"><input type="checkbox" id="respectDark"><span>Não mexer em sites que já são escuros</span></label>
+  <label class="linha quando"><span>Quando usar</span>
+    <select id="schedule">
+      <option value="always">Sempre</option>
+      <option value="system">Seguir o tema do sistema</option>
+      <option value="time">Em um horário</option>
+    </select></label>
+  <div class="linha horas" id="horas" hidden>
+    <label>Das <input type="time" id="from"></label><label>às <input type="time" id="to"></label>
+  </div>
+</section>
+
+<footer><button id="padrao" type="button">Voltar ao padrão</button><span>Alt+Shift+P liga e desliga</span></footer>
+<script src="../shared/config.js"></script>
+<script src="../content/color.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Penumbra – Tema Escuro Suave",
+  "short_name": "Penumbra",
+  "version": "1.0.1",
+  "description": "Escurece sites claros com suavidade e garante contraste: textos, ícones, campos de pesquisa, pop-ups e avisos de cookies continuam visíveis.",
+  "icons": { "48": "icons/penumbra.svg", "96": "icons/penumbra.svg" },
+  "action": {
+    "default_title": "Penumbra",
+    "default_icon": "icons/penumbra.svg",
+    "default_popup": "popup/popup.html"
+  },
+  "background": { "scripts": ["shared/config.js", "background/background.js"] },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["vendor/proxy-main.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["shared/config.js", "content/ponte.js", "vendor/darkreader.js", "content/color.js", "content/imagem.js", "content/guard.js", "content/main.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "permissions": ["storage", "menus"],
+  "host_permissions": ["<all_urls>"],
+  "commands": {
+    "ligar-desligar": {
+      "suggested_key": { "default": "Alt+Shift+P" },
+      "description": "Ligar ou desligar a extensão"
+    },
+    "alternar-site": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Ligar ou desligar no site atual"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "penumbra-tema-suave@extensao.local",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}

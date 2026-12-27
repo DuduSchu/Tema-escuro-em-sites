@@ -1,0 +1,5 @@
+A Penumbra usa partes do Dark Reader (https://darkreader.org), de Alexander Shutau, sob licença MIT (DarkReader-MIT.txt):
+- vendor/darkreader.js: biblioteca npm "darkreader" 4.9.135, sem alterações. https://www.npmjs.com/package/darkreader/v/4.9.135
+- vendor/proxy-main.js: função injectProxy copiada dessa biblioteca, dentro de um pequeno código da Penumbra.
+- data/fixes.json: arquivo dynamic-theme-fixes.config do Dark Reader 4.9.138, convertido para JSON.
+Midnight Lizard e Night Eye serviram só de inspiração; nenhum código deles foi usado.
