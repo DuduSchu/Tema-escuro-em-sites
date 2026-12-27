@@ -2,12 +2,12 @@
 
 Extensão gratuita para **Firefox 142 ou mais novo** (computador). Ela escurece sites claros e confere se textos, ícones, campos de pesquisa, pop-ups e avisos de cookies continuam visíveis.
 
-**[⬇ Baixar a versão mais recente](https://github.com/DuduSchu/Tema-escuro-em-sites/releases/latest)** · [Guia de uso](penumbra/docs/guia-de-instalacao.md) · [Novidades de cada versão](NOVIDADES.md)
+**[⬇ Baixar a Penumbra 1.1.0](https://github.com/DuduSchu/Tema-escuro-em-sites/raw/main/penumbra/downloads/penumbra-1.1.0.zip)** · [Guia de uso](penumbra/docs/guia-de-instalacao.md) · [Novidades de cada versão](NOVIDADES.md)
 
 ![A mesma página de exemplo: original, clara, e com a Penumbra, escura](penumbra/docs/imagens/antes-e-depois.png)
 
 ## Instalar
-Baixe o `penumbra-1.1.0.zip` na [página de downloads](https://github.com/DuduSchu/Tema-escuro-em-sites/releases/latest). **Não descompacte.** Desative outras extensões de tema escuro antes, para não misturar cores.
+Baixe o [`penumbra-1.1.0.zip`](https://github.com/DuduSchu/Tema-escuro-em-sites/raw/main/penumbra/downloads/penumbra-1.1.0.zip). **Não descompacte.** Desative outras extensões de tema escuro antes, para não misturar cores.
 
 O arquivo ainda não tem a assinatura da Mozilla, então o caminho depende do seu Firefox:
 
@@ -56,6 +56,7 @@ O comando cria a pasta `penumbra/dist/`, com os mesmos arquivos do `penumbra-1.1
 
 | Caminho | Conteúdo |
 |---|---|
+| `penumbra/downloads/` | Arquivo de instalação |
 | `penumbra/src/` | Código da extensão |
 | `penumbra/src/content/guard.js` | Guardião de contraste |
 | `penumbra/src/shared/cache.js` | Cache por site: lista de sites, validade e limpeza |
