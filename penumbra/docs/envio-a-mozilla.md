@@ -7,8 +7,8 @@ O Firefox comum só mantém extensões assinadas pela Mozilla. A assinatura é g
 ## Primeiro envio
 1. Entre em https://addons.mozilla.org/developers/ com uma conta Mozilla e clique em **Enviar uma nova extensão** ("Submit a New Add-on").
 2. **A primeira página já pergunta como distribuir. Marque "Por conta própria" ("On your own") antes de enviar o arquivo.** A outra opção, "Neste site" ("On this site"), publica na loja.
-3. Clique em Continuar e envie o `penumbra-1.1.0.zip`. Um aviso sobre `openOrClosedShadowRoot` é esperado e não impede o envio.
-4. Em **Precisa enviar o código fonte?**, marque **Sim** e envie o `penumbra-1.1.0-codigo-fonte.zip`.
+3. Clique em Continuar e envie o `penumbra-1.1.1.zip`. Um aviso sobre `openOrClosedShadowRoot` é esperado e não impede o envio.
+4. Em **Precisa enviar o código fonte?**, marque **Sim** e envie o `penumbra-1.1.1-codigo-fonte.zip`.
 5. Quando a assinatura sair, baixe o arquivo `.xpi` e arraste-o para uma janela do Firefox.
 
 ## Atualizar uma versão já enviada
@@ -21,5 +21,5 @@ A escolha não aparece mais nas páginas seguintes. Ela volta quando você envia
 1. Saia da página da licença sem concluir.
 2. Abra https://addons.mozilla.org/developers/addons e entre na Penumbra.
 3. Procure a página de status e versões ("Manage Status & Versions") e a opção de enviar nova versão ("Upload a New Version").
-4. Escolha **Por conta própria** e envie o `penumbra-1.1.0.zip`. O número precisa ser novo: a Mozilla não aceita repetir a 1.0.0.
+4. Escolha **Por conta própria** e envie o `penumbra-1.1.1.zip`. O número precisa ser novo: a Mozilla não aceita repetir a 1.0.0.
 5. Não apague a extensão da conta: o identificador dela pode ficar bloqueado.
