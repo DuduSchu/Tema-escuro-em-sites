@@ -147,13 +147,20 @@
     }
     return css;
   }
+  // Em aba de fundo o motor só trabalha quando ela aparece; antes disso o resultado sairia incompleto.
+  function quandoVisivel(fn, ms) {
+    if (!document.hidden) { setTimeout(() => (document.hidden ? quandoVisivel(fn, ms) : fn()), ms); return; }
+    document.addEventListener('visibilitychange', () => quandoVisivel(fn, ms), { once: true });
+  }
   let ultimoGravado = '';
   function guardar() {
     if (!ehTopo || !config || !Cache.aceita(host)) return;
     if (estado !== 'ativo' && estado !== 'ja-escuro') return;
+    if ((performance.getEntriesByType('navigation')[0]?.responseStatus ?? 200) !== 200) return; // página de erro não representa o site
     if (Cfg.site(config, host).mode === 'on') return; // forçado pelo usuário não diz como o site é
     const novo = { escuro: estado === 'ja-escuro', longe: estilosLonge(), tema: chaveTema(), css: '' };
     if (!novo.escuro && !novo.longe) novo.css = cssCalculado();
+    if (novo.css.length > Cache.MAX_CSS) novo.css = ''; // grande demais: fica só o resultado da análise
     const marca = JSON.stringify([novo.escuro, novo.longe, novo.tema, novo.css.length]);
     // Mesmo resultado de menos de um dia atrás: não regrava.
     if (marca === ultimoGravado || (guardado && Date.now() - guardado.quando < 864e5 && marca === JSON.stringify([guardado.escuro, guardado.longe, guardado.tema, guardado.css.length]))) return;
@@ -295,6 +302,7 @@
     if (DarkReader.isEnabled() && !!window.PenumbraEstilosLonge !== longe) DarkReader.disable();
     window.PenumbraEstilosLonge = longe;
     pintarGuardado(!longe && document.readyState !== 'complete');
+    window.PenumbraSemProvisorio = !!folhaGuardada; // com as cores do cache, dispensa a pintura lisa do motor
     G.parar();
     proxyEmbutido = false;
     DarkReader.enable(tema, fixes);
@@ -370,8 +378,8 @@
     document.addEventListener('DOMContentLoaded', () => rever(0));
     addEventListener('load', () => {
       rever(0); setTimeout(rever, 1500); setTimeout(rever, 4000);
-      setTimeout(() => { if (folhaGuardada) { pintarGuardado(false); if (estado === 'ativo') G.revisarTudo(); } }, 2500);
-      setTimeout(guardar, 6000);
+      quandoVisivel(() => { if (folhaGuardada) { pintarGuardado(false); if (estado === 'ativo') G.revisarTudo(); } }, 2500);
+      quandoVisivel(guardar, 6000);
     });
     // Quadros que nascem escondidos e crescem depois.
     if (!ehTopo) addEventListener('resize', () => { if (estado === 'pequeno' || estado === 'transparente') rever(100); });

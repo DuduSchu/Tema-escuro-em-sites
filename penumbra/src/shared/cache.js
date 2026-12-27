@@ -41,7 +41,6 @@ var PenumbraCache = (() => {
     const bons = lista.filter(([, d]) => valido(d)).sort((a, b) => b[1].quando - a[1].quando);
     const sobra = [...velhos, ...bons.slice(MAX_SITES - 1).map(([k]) => k)];
     if (sobra.length) await browser.storage.local.remove(sobra);
-    if (dados.css && dados.css.length > MAX_CSS) dados = { ...dados, css: '' };
     await browser.storage.local.set({ [chave(host)]: { ...dados, versao, quando: Date.now() } });
   }
   async function limpar() {
@@ -51,5 +50,5 @@ var PenumbraCache = (() => {
   }
   const contar = async () => (await todos()).filter(([, d]) => valido(d)).length;
 
-  return { aceita, chave, valido, gravar, limpar, contar };
+  return { MAX_CSS, aceita, chave, valido, gravar, limpar, contar };
 })();

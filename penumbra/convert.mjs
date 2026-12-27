@@ -35,7 +35,7 @@ ${src.slice(a,b+1).join('\n')}
 `);
 console.log(res.length, 'blocos');
 
-// Six small edits to the engine, applied only to the built copy. The style position ("next" or "away",
+// Eight small edits to the engine, applied only to the built copy. The style position ("next" or "away",
 // both already in Dark Reader) is chosen at run time instead of by a fixed list of hosts.
 let motor = fs.readFileSync(lib, 'utf8').replaceAll('\r\n', '\n');
 for (const [de, para] of [
@@ -43,8 +43,12 @@ for (const [de, para] of [
   // In "away" mode the engine looked for its own styles only in <head>, where they are not.
   ['function createOrUpdateStyle(className, root = document.head || document) {', 'function createOrUpdateStyle(className, root = window.PenumbraEstilosLonge ? document : document.head || document) {'],
   ['document.head?.querySelector(".darkreader--invert")', 'document.querySelector(".darkreader--invert")'],
-  // While CSS loads, the engine paints every element with a solid color, which would cover a video. Pages with video are left out.
-  ['${strict ? "body :not(iframe)" : "body > :not(iframe)"} {', '${strict ? "body:not(:has(video)) :not(iframe)" : "body:not(:has(video)) > :not(iframe)"} {'],
+  // While CSS loads, the engine paints every element with a solid color, which would cover a video. Pages with video,
+  // and pages already painted from our cache, are left out.
+  ['${strict ? "body :not(iframe)" : "body > :not(iframe)"} {', '${window.PenumbraSemProvisorio ? "body" : strict ? "body:not(:has(video)) :not(iframe)" : "body:not(:has(video)) > :not(iframe)"} {'],
+  // Firefox refuses to pass an extension callback to an array that belongs to the page ("Permission denied to access object", seen on Reddit).
+  ['getAdoptedSheets(node).find(', 'toArray(getAdoptedSheets(node)).find('],
+  ['getAdoptedSheets(node).filter(', 'toArray(getAdoptedSheets(node)).filter('],
   // Moving the container empties sheets written by script, so it stays put; if the page drops it, main.js starts over.
   ['                if (container?.nextElementSibling != null) {', '                if (container && !container.isConnected) {\n                    document.dispatchEvent(new CustomEvent("__penumbra__refazer"));\n                    return;'],
   ['        if (!staticStyleInjector) {\n            staticStyleInjector = createStaticStyleInjector();\n        }', '        staticStyleInjector = createStaticStyleInjector();']
