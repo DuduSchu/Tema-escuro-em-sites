@@ -104,6 +104,9 @@ browser.runtime.onMessage.addListener((m, quem) => {
     return correcoesPara(m.url).then((fixes) => ({ host, fixes }));
   }
   if (m.tipo === 'buscar') return buscar(m, quem);
+  // Quadros perguntam como está a página que os contém, sem passar pela página em si.
+  if (m.tipo === 'estado-pai' && quem.tab && Number.isInteger(m.pai) && m.pai >= 0) return browser.tabs.sendMessage(quem.tab.id, { tipo: 'situacao' }, { frameId: m.pai }).catch(() => null);
+  if (m.tipo === 'pai-mudou' && quem.tab) return browser.tabs.sendMessage(quem.tab.id, { tipo: 'pai-mudou', de: quem.frameId }).catch(() => null);
 });
 
 // ---------- Ícone, atalhos e menu do botão direito ----------
@@ -113,7 +116,7 @@ async function mostrarEstado() {
   await browser.action.setBadgeBackgroundColor({ color: '#5b6070' });
   await browser.action.setTitle({ title: c.enabled ? 'Penumbra (ligada)' : 'Penumbra (desligada)' });
 }
-browser.storage.onChanged.addListener(mostrarEstado);
+browser.storage.onChanged.addListener((m) => { if (m.config) mostrarEstado(); });
 mostrarEstado();
 
 browser.commands.onCommand.addListener(async (nome) => {

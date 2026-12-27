@@ -6,10 +6,12 @@
   if (globalThis.__penumbra) return;
   globalThis.__penumbra = true;
 
-  const Cfg = PenumbraConfig, C = PenumbraCor, G = PenumbraGuardiao;
+  const Cfg = PenumbraConfig, C = PenumbraCor, G = PenumbraGuardiao, Cache = PenumbraCache;
   const ehTopo = window.top === window;
   let config = null, host = location.hostname, fixes = null, estado = 'inicio', imprimindo = false;
   let base = null, proxyEmbutido = false;
+  let guardado = null, folhaGuardada = null; // o que o cache sabe deste site
+  let pai = { ativo: false, escuro: false }, idPai = -1; // situação da página que contém este quadro
 
   // O motor pede arquivos de outros domínios (CSS e imagens) por aqui.
   // (O motor procura em "window", que no Firefox não é o escopo global da extensão.)
@@ -40,8 +42,9 @@
     }
     return false;
   }
+  // Devolve true, false ou null (ainda não dá para saber).
   function siteJaEscuro() {
-    if (!document.body) return false;
+    if (!document.body) return null;
     const folhas = [];
     // Desliga nossos estilos por um instante (sem repintar) para medir as cores originais.
     document.querySelectorAll('style.darkreader').forEach((s) => { if (s.sheet && !s.sheet.disabled) { s.sheet.disabled = true; folhas.push(s.sheet); } });
@@ -57,7 +60,7 @@
       if (tela) padrao = C.sobre(tela, padrao);
       let escuros = 0, claros = 0;
       const W = innerWidth, H = innerHeight;
-      if (!W || !H) return false;
+      if (!W || !H) return null;
       for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++) {
         const pilha = document.elementsFromPoint((W * i) / 7, (H * j) / 7);
         if (pilha[0] && /^(IMG|VIDEO|CANVAS|IFRAME)$/.test(pilha[0].tagName)) continue;
@@ -75,13 +78,102 @@
       }
       // Fundo da página claro ou indefinido exige quase tudo escuro: um banner azul-marinho não basta.
       const minimo = tela && tela.a > 0.9 ? (C.lum(tela) < 0.09 ? 0.6 : 0.95) : canvasEscuro ? 0.6 : 0.85;
-      return escuros + claros > 5 && escuros / (escuros + claros) >= minimo;
+      // Vídeo em tela cheia cobre quase tudo: sem pontos suficientes, vale o fundo da página.
+      if (escuros + claros <= 5) return tela && tela.a > 0.9 ? C.lum(tela) < 0.09 : null;
+      return escuros / (escuros + claros) >= minimo;
     } finally {
       folhas.forEach((f) => { f.disabled = false; });
       void raiz.offsetHeight;
       pausa.remove();
     }
   }
+
+  // ---------- Quadros (iframes) ----------
+  // Quadro sem fundo próprio, como os que ficam por cima de uma live.
+  function transparente() {
+    const folhas = [...document.querySelectorAll('style.darkreader')].map((s) => s.sheet).filter((f) => f && !f.disabled);
+    folhas.forEach((f) => { f.disabled = true; });
+    try {
+      return [raiz, document.body].every((e) => {
+        if (!e) return true;
+        const cs = getComputedStyle(e), c = C.ler(cs.backgroundColor);
+        return (!c || c.a < 0.05) && cs.backgroundImage === 'none';
+      });
+    } finally { folhas.forEach((f) => { f.disabled = false; }); }
+  }
+  async function perguntarAoPai() {
+    if (ehTopo) return;
+    try {
+      idPai = browser.runtime.getFrameId(window.parent);
+      pai = (await PenumbraPonte.enviar({ tipo: 'estado-pai', pai: idPai })) || pai;
+    } catch { /* sem resposta: trata a página de fora como não alterada */ }
+  }
+
+  // ---------- Cache do site ----------
+  // Enquanto o motor calcula, usa as cores calculadas na última visita.
+  function pintarGuardado(ligar) {
+    if (ligar && !folhaGuardada && guardado?.css && guardado.tema === chaveTema()) {
+      folhaGuardada = document.createElement('style');
+      folhaGuardada.className = 'darkreader penumbra-cache';
+      folhaGuardada.textContent = guardado.css;
+      (document.head || raiz).append(folhaGuardada);
+    } else if (!ligar && folhaGuardada) { folhaGuardada.remove(); folhaGuardada = null; }
+  }
+  const chaveTema = () => [config.tone, config.text, config.warmth].join('|');
+  const CORES = /^(--darkreader-|color$|background-color$|border-.*color$|outline-color$|fill$|stroke$)/;
+  function cssCalculado() {
+    let css = '';
+    const copiar = (regras) => {
+      let saida = '';
+      for (const r of regras) {
+        if (r.selectorText) {
+          if (/[="']/.test(r.selectorText)) continue; // valores de atributos podem trazer dados da página
+          let d = '';
+          for (const p of r.style) {
+            const v = r.style.getPropertyValue(p);
+            if (CORES.test(p) && !/url\(|["']/.test(v)) d += `${p}:${v}${r.style.getPropertyPriority(p) ? '!important' : ''};`;
+          }
+          if (d) saida += `${r.selectorText}{${d}}`;
+        } else if (r.media && r.cssRules) {
+          const dentro = copiar(r.cssRules);
+          if (dentro) saida += `@media ${r.media.mediaText}{${dentro}}`;
+        }
+      }
+      return saida;
+    };
+    // Só estilos do próprio site, no cabeçalho; os do corpo podem vir de e-mails e postagens.
+    for (const s of document.querySelectorAll('head > style.darkreader--variables, head > style.darkreader--root-vars, head > style.darkreader--user-agent, head > style.darkreader--sync')) {
+      if (s.sheet) css += copiar(s.sheet.cssRules);
+    }
+    return css;
+  }
+  // Em aba de fundo o motor só trabalha quando ela aparece; antes disso o resultado sairia incompleto.
+  function quandoVisivel(fn, ms) {
+    if (!document.hidden) { setTimeout(() => (document.hidden ? quandoVisivel(fn, ms) : fn()), ms); return; }
+    document.addEventListener('visibilitychange', () => quandoVisivel(fn, ms), { once: true });
+  }
+  let ultimoGravado = '';
+  function guardar() {
+    if (!ehTopo || !config || !Cache.aceita(host)) return;
+    if (estado !== 'ativo' && estado !== 'ja-escuro') return;
+    if ((performance.getEntriesByType('navigation')[0]?.responseStatus ?? 200) !== 200) return; // página de erro não representa o site
+    if (Cfg.site(config, host).mode === 'on') return; // forçado pelo usuário não diz como o site é
+    const novo = { escuro: estado === 'ja-escuro', longe: estilosLonge(), tema: chaveTema(), css: '' };
+    if (!novo.escuro && !novo.longe) novo.css = cssCalculado();
+    if (novo.css.length > Cache.MAX_CSS) novo.css = ''; // grande demais: fica só o resultado da análise
+    const marca = JSON.stringify([novo.escuro, novo.longe, novo.tema, novo.css.length]);
+    // Mesmo resultado de menos de um dia atrás: não regrava.
+    if (marca === ultimoGravado || (guardado && Date.now() - guardado.quando < 864e5 && marca === JSON.stringify([guardado.escuro, guardado.longe, guardado.tema, guardado.css.length]))) return;
+    ultimoGravado = marca;
+    Cache.gravar(host, novo).catch(() => { ultimoGravado = ''; });
+  }
+
+  // Sites em React moderno (o Kick, por exemplo) controlam a ordem dos estilos no cabeçalho.
+  // Um estilo nosso no meio deles interrompe o carregamento; nesses, tudo vai para o fim da página.
+  const estilosLonge = () => !!guardado?.longe || /(^|\.)kick\.com$/.test(location.hostname) || !!document.querySelector('link[data-precedence],style[data-precedence]');
+
+  // O navegador ainda espera o CSS do cabeçalho? Até lá nada é mostrado e não dá para julgar as cores.
+  const cssPendente = () => document.readyState === 'loading' && [...document.querySelectorAll('head link[rel~=stylesheet][href]')].some((l) => !l.sheet && !l.disabled && (!l.media || matchMedia(l.media).matches));
 
   // ---------- Itens que o usuário mandou revelar ----------
   // Texto de exemplo dos campos acompanha a cor do texto digitado, sempre legível.
@@ -169,11 +261,26 @@
     if (modo === 'off') return 'site-desligado';
     if (config.schedule === 'system' && !sistemaEscuro.matches) return 'aguardando';
     if (config.schedule === 'time' && !Cfg.dentroDoHorario(config)) return 'aguardando';
-    if (modo !== 'on' && config.respectDark && siteJaEscuro()) return 'ja-escuro';
-    return 'ativo';
+    if (!ehTopo) {
+      if (innerWidth < 24 || innerHeight < 12) return 'pequeno'; // quadros de rastreio, sem nada visível
+      // O que se vê por trás é a página de fora: pintar aqui taparia o vídeo ou o chat.
+      if (!pai.ativo && !pai.escuro && transparente()) return 'transparente';
+    }
+    if (modo !== 'on' && config.respectDark) {
+      const cedo = !document.body || cssPendente();
+      const escuro = cedo ? null : siteJaEscuro();
+      if (escuro) return 'ja-escuro';
+      if (escuro === null) {
+        if (guardado) return guardado.escuro ? 'ja-escuro' : document.body ? 'ativo' : 'inicio';
+        if (estado === 'ja-escuro' || estado === 'ativo') return estado; // sem dados novos, mantém a decisão
+        if (cedo && !esperouDemais) return 'inicio';
+      }
+    }
+    return document.body ? 'ativo' : 'inicio';
   }
+  let esperouDemais = false;
 
-  let assinatura = '';
+  let assinatura = '', tProvisorio = 0;
   function atualizar() {
     if (!config || imprimindo) return;
     const novo = desejado();
@@ -182,16 +289,28 @@
       darkSchemeBackgroundColor: corFundo(), darkSchemeTextColor: corTexto(),
       selectionColor: '#2f6fb3', scrollbarColor: 'auto', styleSystemControls: true
     };
-    const nova = JSON.stringify([novo, tema, config.strong, config.dim, !!fixes, Cfg.site(config, host).reveal]);
+    if (novo === 'inicio') return; // espera a página ter o que medir
+    const longe = novo === 'ativo' && estilosLonge();
+    const nova = JSON.stringify([novo, tema, config.strong, config.dim, !!fixes, Cfg.site(config, host).reveal, longe]);
     if (nova === assinatura) return;
     assinatura = nova;
+    const mudou = (estado === 'ativo') !== (novo === 'ativo');
     estado = novo;
+    if (mudou) avisarQuadros();
     if (novo !== 'ativo') { desligar(); return; }
+    // O lugar dos estilos só pode mudar com o motor desligado.
+    if (DarkReader.isEnabled() && !!window.PenumbraEstilosLonge !== longe) DarkReader.disable();
+    window.PenumbraEstilosLonge = longe;
+    pintarGuardado(!longe && document.readyState !== 'complete');
+    window.PenumbraSemProvisorio = !!folhaGuardada; // com as cores do cache, dispensa a pintura lisa do motor
     G.parar();
     proxyEmbutido = false;
     DarkReader.enable(tema, fixes);
     fundoProvisorio(false);
     pintarAjustes(true);
+    // Um CSS que nunca termina de baixar deixaria a pintura provisória do motor cobrindo a página.
+    clearTimeout(tProvisorio);
+    tProvisorio = setTimeout(() => { const p = document.querySelector('style.darkreader--fallback'); if (p?.textContent) { p.textContent = ''; G.revisarTudo(); } }, 4000);
     pintarRevelados(true);
     // Sites com política de segurança rígida bloqueiam o script embutido do motor.
     if (document.head && !proxyEmbutido) document.dispatchEvent(new CustomEvent('__penumbra__proxy'));
@@ -207,33 +326,63 @@
     t.remove();
     return c && c.a > 0.5 ? C.hex(c) : null;
   }
+  function avisarQuadros() {
+    if (window.length) PenumbraPonte.enviar({ tipo: 'pai-mudou' }).catch(() => {});
+  }
+  function situacao() {
+    // "escuro": o navegador pinta de branco um quadro claro dentro de uma página com esquema escuro.
+    return { ativo: estado === 'ativo', escuro: estado !== 'ativo' && getComputedStyle(raiz).colorScheme.trim() === 'dark' };
+  }
   function desligar() {
     fundoProvisorio(false);
+    pintarGuardado(false);
     G.parar();
     if (DarkReader.isEnabled()) DarkReader.disable();
     pintarAjustes(false);
     pintarRevelados(false);
   }
 
+  // A página apagou o lugar dos nossos estilos: monta tudo de novo, com limite para não brigar com o site.
+  let refeitos = 0;
+  document.addEventListener('__penumbra__refazer', () => {
+    if (estado !== 'ativo' || !window.PenumbraEstilosLonge || refeitos++ > 5) return;
+    setTimeout(() => { if (estado === 'ativo') { DarkReader.disable(); assinatura = ''; atualizar(); } }, 0);
+  });
+
   let tRever = 0;
   const rever = (ms = 80) => { clearTimeout(tRever); tRever = setTimeout(() => { atualizar(); if (estado === 'ativo') marcarRevelados(); }, ms); };
 
   async function comecar() {
     const pedido = PenumbraPonte.enviar({ tipo: 'inicio', url: location.href }).catch(() => null);
-    config = await Cfg.ler();
-    if (!ehTopo) { const r = await pedido; if (r) { host = r.host || host; fixes = r.fixes; } }
+    const lido = await browser.storage.local.get(['config', Cache.chave(host)]);
+    config = Cfg.normalizar(lido.config);
+    if (ehTopo && Cache.aceita(host) && Cache.valido(lido[Cache.chave(host)])) guardado = lido[Cache.chave(host)];
+    if (!ehTopo) { await perguntarAoPai(); const r = await pedido; if (r) { host = r.host || host; fixes = r.fixes; } }
     const modo = Cfg.site(config, host).mode;
     const talvez = config.enabled && modo !== 'off' && !(config.schedule === 'system' && !sistemaEscuro.matches) && Cfg.dentroDoHorario(config);
-    if (talvez && ehTopo) fundoProvisorio(true);
+    if (talvez && ehTopo && !(guardado?.escuro && modo !== 'on' && config.respectDark)) fundoProvisorio(true);
     if (ehTopo) {
       const r = await Promise.race([pedido, new Promise((ok) => setTimeout(ok, 250))]);
       if (r) fixes = r.fixes;
       else pedido.then((x) => { if (x) { fixes = x.fixes; atualizar(); } });
     }
     atualizar();
+    // Age assim que houver corpo e CSS, antes da primeira pintura.
+    if (estado === 'inicio') {
+      const cedo = new MutationObserver(() => { if (document.body) { cedo.disconnect(); if (estado === 'inicio') atualizar(); } });
+      cedo.observe(document, { childList: true, subtree: true });
+      document.addEventListener('load', (e) => { if (estado === 'inicio' && e.target?.tagName === 'LINK') atualizar(); }, true);
+      setTimeout(() => { esperouDemais = true; if (estado === 'inicio') atualizar(); }, 2500);
+    }
 
     document.addEventListener('DOMContentLoaded', () => rever(0));
-    addEventListener('load', () => { rever(0); setTimeout(rever, 1500); setTimeout(rever, 4000); });
+    addEventListener('load', () => {
+      rever(0); setTimeout(rever, 1500); setTimeout(rever, 4000);
+      quandoVisivel(() => { if (folhaGuardada) { pintarGuardado(false); if (estado === 'ativo') G.revisarTudo(); } }, 2500);
+      quandoVisivel(guardar, 6000);
+    });
+    // Quadros que nascem escondidos e crescem depois.
+    if (!ehTopo) addEventListener('resize', () => { if (estado === 'pequeno' || estado === 'transparente') rever(100); });
     addEventListener('pageshow', (e) => { if (e.persisted) rever(0); });
     // Percebe quando o próprio site troca entre claro e escuro.
     const troca = new MutationObserver(() => rever(200));
@@ -259,6 +408,8 @@
     if (area === 'local' && m.config) { config = Cfg.normalizar(m.config.newValue); atualizar(); }
   });
   PenumbraPonte.ouvir((m) => {
+    if (m?.tipo === 'situacao') return Promise.resolve(config ? situacao() : null);
+    if (m?.tipo === 'pai-mudou') { if (!ehTopo && m.de === idPai) perguntarAoPai().then(() => { if (config) atualizar(); }); return; }
     if (m?.tipo === 'estado' && ehTopo) return Promise.resolve({ estado, host, consertos: G.contar(), outra: !!document.querySelector('html[data-darkreader-mode]') && estado !== 'ativo' });
     if (m?.tipo === 'escolher' && ehTopo) { escolherItem(); return Promise.resolve(true); }
     if (m?.tipo === 'revelar') return Promise.resolve(revelar(browser.menus?.getTargetElement?.(m.alvo)));

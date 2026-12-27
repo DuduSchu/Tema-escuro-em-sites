@@ -65,11 +65,18 @@ FAIXAS.forEach((k) => {
 document.querySelectorAll('input[name=modo]').forEach((i) => i.addEventListener('change', () => mudar((c) => Cfg.definirSite(c, host, { mode: i.value === 'auto' ? null : i.value }))));
 $('limpar').addEventListener('click', () => mudar((c) => Cfg.definirSite(c, host, { reveal: null })));
 $('padrao').addEventListener('click', () => mudar((c) => { const { sites } = c; Object.assign(c, Cfg.PADRAO, { sites }); }));
+async function mostrarCache() {
+  const n = await PenumbraCache.contar();
+  $('cache').textContent = n ? `Cache: ${n} ${n === 1 ? 'site guardado' : 'sites guardados'}` : 'Cache vazio';
+  $('limparCache').disabled = !n;
+}
+$('limparCache').addEventListener('click', async () => { await PenumbraCache.limpar(); mostrarCache(); });
 $('escolher').addEventListener('click', async () => { await browser.tabs.sendMessage(aba.id, { tipo: 'escolher' }, { frameId: 0 }); window.close(); });
 
 (async () => {
   [aba] = await browser.tabs.query({ active: true, currentWindow: true });
   config = await Cfg.ler();
   mostrar();
+  mostrarCache();
   await lerEstado();
 })();

@@ -38,5 +38,6 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bord
 .linha { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
 .quando span { flex: 1; }
 select, input[type=time] { background: var(--plano); color: var(--texto); border: 1px solid var(--linha); border-radius: 6px; padding: 5px 7px; }
+.cache { justify-content: space-between; color: var(--fraco); font-size: 13px; }
 .horas { gap: 14px; }
 footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px 14px; border-top: 1px solid #3b3848; color: var(--fraco); font-size: 12px; }
