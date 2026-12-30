@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Penumbra – Tema Escuro Suave",
   "short_name": "Penumbra",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Escurece sites claros com suavidade e garante contraste: textos, ícones, campos de pesquisa, pop-ups e avisos de cookies continuam visíveis.",
   "icons": { "48": "icons/penumbra.svg", "96": "icons/penumbra.svg" },
   "action": {

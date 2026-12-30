@@ -3,9 +3,9 @@
 Precisa do Firefox 142 ou mais novo, no computador.
 
 ## 1. Instalar
-O passo a passo para cada tipo de Firefox está na [página inicial](../../README.md#instalar).
+O passo a passo está na [página inicial](../../README.md#instalar).
 
-Para atualizar, baixe a versão nova e repita os mesmos passos. Seus ajustes são mantidos na instalação permanente.
+Quem instala pela loja do Firefox recebe as versões novas automaticamente e mantém os ajustes.
 
 ## 2. Painel (ícone da Penumbra na barra)
 | Controle | O que faz |
