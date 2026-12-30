@@ -2,34 +2,25 @@
 
 Extensão gratuita para **Firefox 142 ou mais novo** (computador). Ela escurece sites claros e confere se textos, ícones, campos de pesquisa, pop-ups e avisos de cookies continuam visíveis.
 
-**[⬇ Baixar a Penumbra 1.1.1](https://github.com/DuduSchu/Tema-escuro-em-sites/raw/main/penumbra/downloads/penumbra-1.1.1.zip)** · [Guia de uso](penumbra/docs/guia-de-instalacao.md) · [Novidades de cada versão](NOVIDADES.md)
+**[Instalar pela loja do Firefox](https://addons.mozilla.org/pt-BR/firefox/addon/penumbra-tema-escuro-suave/)** · [Guia de uso](penumbra/docs/guia-de-instalacao.md) · [Novidades de cada versão](NOVIDADES.md)
 
 ![A mesma página de exemplo: original, clara, e com a Penumbra, escura](penumbra/docs/imagens/antes-e-depois.png)
 
 ## Instalar
-Baixe o [`penumbra-1.1.1.zip`](https://github.com/DuduSchu/Tema-escuro-em-sites/raw/main/penumbra/downloads/penumbra-1.1.1.zip). **Não descompacte.** Desative outras extensões de tema escuro antes, para não misturar cores.
+1. Desative outras extensões de tema escuro, para não misturar cores.
+2. Abra a [página da Penumbra na loja do Firefox](https://addons.mozilla.org/pt-BR/firefox/addon/penumbra-tema-escuro-suave/).
+3. Clique em **Adicionar ao Firefox** e confirme.
+4. Recarregue as abas já abertas (F5).
 
-O arquivo ainda não tem a assinatura da Mozilla, então o caminho depende do seu Firefox:
+A instalação é permanente e as atualizações da loja chegam sozinhas. Uma versão nova pode aparecer aqui antes de ser aprovada na loja.
 
-| Seu Firefox | Como fica |
-|---|---|
-| Comum | [Teste temporário](#firefox-comum): sai quando o Firefox é fechado |
-| [Developer Edition](https://www.mozilla.org/firefox/developer/) ou [ESR](https://www.mozilla.org/firefox/enterprise/) | [Instalação permanente](#firefox-developer-edition-ou-esr) |
+### Testar a versão mais nova antes da loja
+O arquivo daqui não tem a assinatura da Mozilla. No Firefox comum, ele sai quando o navegador é fechado.
 
-### Firefox comum
-1. Na barra de endereço, abra `about:debugging#/runtime/this-firefox`.
-2. Clique em **Carregar extensão temporária…** e escolha o `penumbra-1.1.1.zip`.
-3. Recarregue as abas já abertas (F5).
-
-### Firefox Developer Edition ou ESR
-1. Abra `about:config` e aceite o aviso.
-2. Procure `xpinstall.signatures.required` e mude para `false`.
-3. Abra `about:addons`, clique na engrenagem e em **Instalar de um arquivo…**.
-4. Escolha o `penumbra-1.1.1.zip` e confirme.
-
-> **Atenção:** o passo 2 desliga uma proteção do Firefox para todas as extensões. Depois dele, só instale extensões de fontes em que você confia. Para religar a proteção, volte o valor para `true`; a Penumbra será desativada.
-
-No Firefox comum, esse ajuste não tem efeito. Os dois caminhos foram testados com a 1.1.0 nas versões 162 (comum), 153 ESR e 163 Developer Edition, no Linux.
+1. Baixe o [`penumbra-1.1.2.zip`](https://github.com/DuduSchu/Tema-escuro-em-sites/raw/main/penumbra/downloads/penumbra-1.1.2.zip). **Não descompacte.**
+2. Na barra de endereço, abra `about:debugging#/runtime/this-firefox`.
+3. Clique em **Carregar extensão temporária…** e escolha o arquivo.
+4. Recarregue as abas já abertas (F5).
 
 ## O que ela faz
 
@@ -52,7 +43,7 @@ Instale o [Node.js](https://nodejs.org/) 22 e rode, na pasta deste repositório:
 ```
 node penumbra/build.mjs
 ```
-O comando cria a pasta `penumbra/dist/`, com os mesmos arquivos do `penumbra-1.1.1.zip`.
+O comando cria a pasta `penumbra/dist/`, com os mesmos arquivos do `penumbra-1.1.2.zip`.
 
 | Caminho | Conteúdo |
 |---|---|

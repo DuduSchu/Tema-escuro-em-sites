@@ -1,4 +1,4 @@
-# Penumbra 1.1.1 – source code for review
+# Penumbra 1.1.2 – source code for review
 
 Dark theme for light websites, plus a contrast check that keeps dark text, icons, fields and pop-ups visible.
 
@@ -11,7 +11,7 @@ Dark theme for light websites, plus a contrast check that keeps dark text, icons
 ```
 node build.mjs
 ```
-The result is the folder `dist/`, whose files are byte-for-byte identical to the files in the submitted `penumbra-1.1.1.zip`.
+The result is the folder `dist/`, whose files are byte-for-byte identical to the files in the submitted `penumbra-1.1.2.zip`.
 
 ## What is generated
 Three files come out of a tool. `build.mjs` copies `src/` to `dist/` and runs `convert.mjs`, which creates:

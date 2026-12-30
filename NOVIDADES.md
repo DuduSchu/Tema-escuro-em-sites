@@ -1,5 +1,8 @@
 # Novidades da Penumbra
 
+## 1.1.2 (30/12/2026)
+Funciona igual à 1.1.1. Só mudou o número, para o envio à loja da Mozilla, que não aceita repetir um número já usado.
+
 ## 1.1.1 (27/12/2026)
 **Corrigido:** em sites que só funcionam em `http://`, sem cadeado, ícones escuros em imagem ficavam apagados e fotos brancas não eram suavizadas.
 
